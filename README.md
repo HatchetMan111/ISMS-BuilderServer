@@ -210,8 +210,10 @@ ISMS-BuilderServer/
 ```
 
 Tests: `bash -n`, `shellcheck -S warning`, `harness/run.sh` (87/87 grün). Live getestet auf
-Proxmox VE 9.1.1 (ProxSmartHome): frischer Lauf, Login-API, Reboot-Test (`onboot: 1`), `--status`,
-`--update` (erkennt Layout, „Bereits auf 1.84.1“).
+Proxmox VE 9.1.1 (ProxSmartHome) **per GitHub-One-Liner**: frischer Lauf → CT 113
+(`http://10.120.1.233:3000/ui/login.html`), ISMS Builder v1.84.1, Login-API (HTTP 200),
+Reboot-Test (`onboot: 1`), `--status` und `--update` über denselben One-Liner
+(erkennt Layout, „Bereits auf 1.84.1 – nichts zu tun“).
 
 ## Lizenz
 
