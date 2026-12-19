@@ -1,0 +1,24 @@
+[Unit]
+Description=ISMS Builder – Information Security Management System
+Documentation=https://github.com/coolstartnow/isms-builder
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=isms
+Group=isms
+WorkingDirectory=/opt/isms-builder
+EnvironmentFile=/opt/isms-builder/.env
+ExecStart=/usr/bin/node server/index.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/isms-builder
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

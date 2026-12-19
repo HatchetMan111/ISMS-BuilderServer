@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Fake pveam für den Mock-Harness
+set -uo pipefail
+STATE="${HARNESS_STATE:?HARNESS_STATE fehlt}"
+echo "pveam $*" >> "$STATE/pveam.log"
+case "${1:-}" in
+  update) exit 0 ;;
+  available)
+    cat <<'EOF'
+system          debian-13-standard_13.6-1_amd64.tar.zst
+system          debian-12-standard_12.12-1_amd64.tar.zst
+system          debian-13-standard_13.6-1_arm64.tar.zst
+EOF
+    exit 0 ;;
+  list)
+    echo "NAME                                                         SIZE"
+    if [ "${HARNESS_NEED_DOWNLOAD:-0}" != "1" ] || [ -f "$STATE/tpl-downloaded" ]; then
+      echo "local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst        123.93MB"
+    fi
+    exit 0 ;;
+  download)
+    touch "$STATE/tpl-downloaded"
+    exit 0 ;;
+esac
+exit 0

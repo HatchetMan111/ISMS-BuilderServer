@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Fake pvesh für den Mock-Harness
+set -uo pipefail
+if [ "${1:-}" = "get" ] && [ "${2:-}" = "/cluster/nextid" ]; then
+  echo '"100"'
+  exit 0
+fi
+exit 1

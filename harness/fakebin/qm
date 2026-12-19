@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Fake qm für den Mock-Harness (kein VM-Bestand)
+set -uo pipefail
+if [ "${1:-}" = "status" ] && [ -f "${HARNESS_STATE:-/nonexistent}/vm-${2:-}" ]; then
+  echo "status: running"; exit 0
+fi
+exit 2

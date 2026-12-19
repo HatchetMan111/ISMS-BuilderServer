@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Fake npm für den In-Container-Testmodus: legt node_modules an
+set -uo pipefail
+STATE="${HARNESS_STATE:?HARNESS_STATE fehlt}"
+echo "npm $* (cwd=$PWD HOME=${HOME:-})" >> "$STATE/npm.log"
+mkdir -p node_modules
+exit 0

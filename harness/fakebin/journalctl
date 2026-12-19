@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Fake journalctl für den Mock-Harness
+set -uo pipefail
+echo "journalctl $*"
+exit 0

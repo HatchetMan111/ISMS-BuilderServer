@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Fake systemctl für den In-Container-Testmodus
+set -uo pipefail
+STATE="${HARNESS_STATE:?HARNESS_STATE fehlt}"
+echo "systemctl $*" >> "$STATE/systemctl.log"
+case "${1:-}" in
+  daemon-reload|enable|start|restart)
+    if [ "${1:-}" = "restart" ] || { [ "${1:-}" = "start" ] && [ "${2:-}" = "isms-builder" ]; }; then
+      touch "$STATE/service-active"
+    fi
+    exit 0 ;;
+  is-active)
+    if [ "${2:-}" = "--quiet" ]; then
+      [ -f "$STATE/service-active" ] && exit 0 || exit 3
+    fi
+    if [ -f "$STATE/service-active" ]; then echo "active"; exit 0; else echo "inactive"; exit 3; fi ;;
+  status)
+    echo "● isms-builder.service - ISMS Builder (Mock)"
+    exit 0 ;;
+esac
+exit 0

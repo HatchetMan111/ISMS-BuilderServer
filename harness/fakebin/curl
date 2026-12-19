@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Fake curl für den Mock-Harness: beantwortet lokale/CT-HTTP-Prüfungen
+set -uo pipefail
+STATE="${HARNESS_STATE:?HARNESS_STATE fehlt}"
+echo "curl $*" >> "$STATE/curl.log"
+OUT="/dev/stdout"
+URL=""
+prev=""
+for a in "$@"; do
+  case "$a" in
+    -o) prev="-o" ;;
+    *)
+      if [ "$prev" = "-o" ]; then OUT="$a"; prev=""; else
+        case "$a" in
+          -*) ;;
+          *) URL="$a" ;;
+        esac
+      fi ;;
+  esac
+done
+ver="$(cat "$STATE/version" 2>/dev/null || echo '1.84.1')"
+case "$URL" in
+  *"/api/version")
+    if [ "$OUT" != "/dev/stdout" ] && [ "$OUT" != "-" ]; then
+      printf '{"version":"%s","syncProtocol":2}\n' "$ver" > "$OUT"
+    else
+      printf '{"version":"%s","syncProtocol":2}\n' "$ver"
+    fi
+    exit 0 ;;
+  *"/ui/login.html")
+    if [ "$OUT" != "/dev/stdout" ] && [ "$OUT" != "-" ]; then : > "$OUT"; fi
+    exit 0 ;;
+esac
+# Download-Fall (im Testmodus nicht erwartet)
+echo "curl-fake: unerwartete URL: $URL" >&2
+exit 1

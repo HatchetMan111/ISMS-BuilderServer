@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+# Fake pct für den Mock-Harness: simuliert Container + führt das gepushte
+# Setup-Skript lokal im Testmodus aus (ISMS_TEST=1).
+set -uo pipefail
+STATE="${HARNESS_STATE:?HARNESS_STATE fehlt}"
+echo "pct $*" >> "$STATE/pct.log"
+
+cmd="${1:-}"; shift || true
+
+case "$cmd" in
+  status)
+    id="${1:-}"
+    if [ -f "$STATE/ct-${id}" ]; then
+      printf 'status: %s\n' "$(cat "$STATE/ct-${id}")"
+      exit 0
+    fi
+    echo "Configuration file 'nodes/pve/lxc/${id}.conf' does not exist" >&2
+    exit 2 ;;
+  config)
+    id="${1:-}"
+    if [ -f "$STATE/ct-${id}.conf" ]; then cat "$STATE/ct-${id}.conf"; exit 0; fi
+    exit 2 ;;
+  list)
+    echo "VMID Status Lock Name"
+    for f in "$STATE"/ct-*; do
+      [ -f "$f" ] || continue
+      case "$f" in *.conf) continue ;; esac
+      id="${f##*/ct-}"
+      host="$(sed -n 's/^hostname:[[:space:]]*//p' "$STATE/ct-${id}.conf" 2>/dev/null || true)"
+      printf '%s %s %s\n' "$id" "$(cat "$f")" "${host:-ct}"
+    done
+    exit 0 ;;
+  create)
+    printf '%s\n' "$*" > "$STATE/pct-create.args"
+    id="${1:-}"
+    echo running > "$STATE/ct-${id}"
+    host="isms-builder"
+    prev=""
+    for a in "$@"; do
+      if [ "$prev" = "--hostname" ]; then host="$a"; fi
+      prev="$a"
+    done
+    printf 'hostname: %s\n' "$host" > "$STATE/ct-${id}.conf"
+    exit 0 ;;
+  start)
+    id="${1:-}"; [ -f "$STATE/ct-${id}" ] || exit 2; echo running > "$STATE/ct-${id}"; exit 0 ;;
+  stop)
+    id="${1:-}"; [ -f "$STATE/ct-${id}" ] || exit 2; echo stopped > "$STATE/ct-${id}"; exit 0 ;;
+  destroy)
+    id="${1:-}"; rm -f "$STATE/ct-${id}" "$STATE/ct-${id}.conf"; exit 0 ;;
+  push)
+    # push <id> <file> <dest> [--perms ...]
+    src="${2:-}"; dest="${3:-}"
+    if [ "$dest" = "/tmp/isms-builder-setup.sh" ]; then
+      cp "$src" "$STATE/pushed-setup.sh"
+    fi
+    exit 0 ;;
+  exec)
+    id="${1:-}"; shift || true
+    [ "${1:-}" = "--" ] && shift
+    [ -f "$STATE/ct-${id}" ] || { echo "CT $id existiert nicht" >&2; exit 2; }
+    # Kommando-Form: env VAR=... cmd ... ODER cmd ...
+    if [ "${1:-}" = "env" ]; then
+      shift
+      envs=()
+      while [ $# -gt 0 ] && [[ "$1" == *=* ]]; do
+        envs+=("$1"); shift
+      done
+      if [ "${1:-}" = "bash" ] && [ "${2:-}" = "/tmp/isms-builder-setup.sh" ]; then
+        exec env "${envs[@]}" \
+          ISMS_TEST=1 \
+          ISMS_APP_DIR="$STATE/app" \
+          ISMS_STATE_DIR="$STATE/state" \
+          ISMS_DATA_DIR="$STATE/state/data" \
+          ISMS_UNIT_DIR="$STATE/systemd" \
+          ISMS_RELEASE_FILE="${HARNESS_RELEASE_FILE:-}" \
+          ISMS_RELEASE_SUMS="${HARNESS_RELEASE_SUMS:-}" \
+          PATH="$PATH" HOME="$STATE/fakehome" \
+          bash "$STATE/pushed-setup.sh"
+      fi
+      exec env "${envs[@]}" "$@"
+    fi
+    case "${1:-}" in
+      ip)
+        echo "2: eth0    inet 10.0.0.50/24 brd 10.0.0.255 scope global eth0"
+        exit 0 ;;
+      test)
+        args=()
+        for a in "$@"; do
+          args+=("${a/#\/opt\/isms-builder/$STATE\/app}")
+        done
+        exec test "${args[@]:1}" ;;
+      systemctl)
+        exec systemctl "${@:2}" ;;
+      journalctl)
+        exec journalctl "${@:2}" ;;
+      bash)
+        target="${2:-}"
+        case "$target" in
+          /tmp/isms-builder-setup.sh)
+            exec env ISMS_TEST=1 \
+              ISMS_APP_DIR="$STATE/app" ISMS_STATE_DIR="$STATE/state" \
+              ISMS_DATA_DIR="$STATE/state/data" ISMS_UNIT_DIR="$STATE/systemd" \
+              ISMS_RELEASE_FILE="${HARNESS_RELEASE_FILE:-}" ISMS_RELEASE_SUMS="${HARNESS_RELEASE_SUMS:-}" \
+              PATH="$PATH" HOME="$STATE/fakehome" bash "$STATE/pushed-setup.sh" ;;
+          /opt/isms-builder/scripts/update.sh)
+            if [ ! -f "$STATE/app/scripts/update.sh" ]; then
+              echo "update.sh fehlt" >&2; exit 1
+            fi
+            echo "${*:3}" >> "$STATE/update.log"
+            touch "$STATE/service-active"
+            echo "${HARNESS_UPDATE_VERSION:-1.84.2}" > "$STATE/version"
+            echo "Update auf $(cat "$STATE/version") abgeschlossen (Mock)"
+            exit 0 ;;
+        esac
+        exit 0 ;;
+    esac
+    exit 0 ;;
+esac
+exit 0

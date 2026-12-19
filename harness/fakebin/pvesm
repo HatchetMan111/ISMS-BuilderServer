@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Fake pvesm für den Mock-Harness
+set -uo pipefail
+STATE="${HARNESS_STATE:?HARNESS_STATE fehlt}"
+if [ "${1:-}" = "status" ] && [ "${2:-}" = "--content" ] && [ "${3:-}" = "rootdir" ]; then
+  cat <<'EOF'
+Name               Type     Status     Total (KiB)      Used (KiB) Available (KiB)        %
+local-lvm          lvmthin  active         1000000          500000          500000   50.00%
+local              dir      active         1000000          500000          500000   50.00%
+EOF
+  exit 0
+fi
+if [ "${1:-}" = "status" ] && [ "${2:-}" = "--content" ] && [ "${3:-}" = "vztmpl" ]; then
+  cat <<'EOF'
+Name               Type     Status     Total (KiB)      Used (KiB) Available (KiB)        %
+local              dir      active         1000000          500000          500000   50.00%
+EOF
+  exit 0
+fi
+exit 1
