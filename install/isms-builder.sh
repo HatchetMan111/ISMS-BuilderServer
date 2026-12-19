@@ -321,7 +321,7 @@ create_container() {
     --features "nesting=1,keyctl=1"
     --onboot 1
     --start 1
-    --description "ISMS Builder – https://github.com/coolstartnow/isms-builder"
+    --description "ISMS Builder - https://github.com/coolstartnow/isms-builder"
   )
   if [ -n "$CT_PASSWORD" ]; then
     args+=(--password "$CT_PASSWORD")
