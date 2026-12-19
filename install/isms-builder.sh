@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 #  🛡️  ISMS Builder – One-Click-Installer (Proxmox VE)
-#  https://github.com/HatchetMan111/ISMSBuilder-Proxmox
+#  https://github.com/HatchetMan111/ISMS-BuilderServer
 #
 #  Erstellt einen unprivilegierten LXC-Container (Debian) und installiert darin
 #  ISMS Builder (https://github.com/coolstartnow/isms-builder, AGPL-3.0):
@@ -17,7 +17,7 @@
 #    - Upstream-Update-Skript /opt/isms-builder/scripts/update.sh bleibt nutzbar
 #
 #  Installation (auf dem Proxmox-Host als root):
-#    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ISMSBuilder-Proxmox/main/install/isms-builder.sh)"
+#    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ISMS-BuilderServer/main/install/isms-builder.sh)"
 #
 #  Mit Optionen (direkt hinter dem schließenden Anführungszeichen):
 #    ... " --id 100 --cores 4 --memory 4096 --disk 12 --port 3000
@@ -43,7 +43,7 @@ UPSTREAM_OWNER="coolstartnow"
 # shellcheck disable=SC2034
 UPSTREAM_REPO="isms-builder"
 REPO_OWNER="HatchetMan111"
-REPO_NAME="ISMSBuilder-Proxmox"
+REPO_NAME="ISMS-BuilderServer"
 REPO_REF="main"
 RAW_URL="https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${REPO_REF}/install/${APP_NAME}.sh"
 ONE_LINER="bash -c \"\$(wget -qLO - ${RAW_URL})\""
@@ -537,7 +537,7 @@ setup_env() {
   local secret
   secret="$(openssl rand -hex 32)"
   cat > "$APP_DIR/.env" <<ENV
-# ISMS Builder – erzeugt vom ISMSBuilder-Proxmox-Installer
+# ISMS Builder – erzeugt vom ISMS-BuilderServer-Installer
 NODE_ENV=production
 PORT=${PORT}
 JWT_SECRET=${secret}

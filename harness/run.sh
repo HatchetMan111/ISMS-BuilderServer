@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  ISMSBuilder-Proxmox Mock-Harness (kein Proxmox-Host nötig)
+#  ISMS-BuilderServer Mock-Harness (kein Proxmox-Host nötig)
 #
 #  Prüft den Host-Installer und das eingebettete In-Container-Setup:
 #   • Hilfe, Options-Fallback, Eingabevalidierung, statische Checks
@@ -78,7 +78,7 @@ case_static() {
     shellcheck -S warning "$INSTALLER" >/dev/null 2>&1 && ok "shellcheck -S warning" || bad "shellcheck"
   fi
   local s; s="$(cat "$INSTALLER")"
-  assert_contains "$s" "raw.githubusercontent.com/HatchetMan111/ISMSBuilder-Proxmox/main/install/isms-builder.sh" "Raw-URL im Script"
+  assert_contains "$s" "raw.githubusercontent.com/HatchetMan111/ISMS-BuilderServer/main/install/isms-builder.sh" "Raw-URL im Script"
   assert_contains "$s" '--update' "Script nennt --update"
   assert_contains "$s" 'ISMS_TEST' "Testmodus-Haken im Inner-Script"
 }
@@ -88,7 +88,7 @@ case_help() {
   run_installer --help
   assert_eq "$RC" 0 "--help Exit 0"
   assert_contains "$OUT" "--update" "Hilfe nennt --update"
-  assert_contains "$OUT" "ISMSBuilder-Proxmox/main/install/isms-builder.sh" "Hilfe zeigt One-Liner"
+  assert_contains "$OUT" "ISMS-BuilderServer/main/install/isms-builder.sh" "Hilfe zeigt One-Liner"
   OUT2=$(env PATH="$FAKEBIN:$PATH" bash -c "$(cat "$INSTALLER")" --help 2>&1) || true
   assert_contains "$OUT2" "--uninstall" "Optionen hinter bash -c werden geparst"
   run_installer --bogus
@@ -242,7 +242,7 @@ case_bad_checksum() {
 
 main() {
   build_release
-  printf 'ISMSBuilder-Proxmox Harness\n\n'
+  printf 'ISMS-BuilderServer Harness\n\n'
   case_static
   case_help
   case_fresh_install

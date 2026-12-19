@@ -1,4 +1,4 @@
-# 🛡️ ISMSBuilder-Proxmox
+# 🛡️ ISMS-BuilderServer
 
 One-Click-Installer für **[ISMS Builder](https://github.com/coolstartnow/isms-builder)** (AGPL-3.0) auf Proxmox VE.
 Erstellt einen unprivilegierten LXC-Container (Debian 13) und installiert darin ein selbstgehostetes
@@ -10,7 +10,7 @@ Erstellt einen unprivilegierten LXC-Container (Debian 13) und installiert darin 
 Auf dem **Proxmox-Host als root** (Shell oder `sudo -i`):
 
 ```bash
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ISMSBuilder-Proxmox/main/install/isms-builder.sh)"
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ISMS-BuilderServer/main/install/isms-builder.sh)"
 ```
 
 Das Script lädt `install/isms-builder.sh` (Installer v1.0.0) direkt aus diesem Repository, legt den
@@ -21,7 +21,7 @@ Dritte gesendet; die App läuft vollständig im eigenen Container.
 Mit Optionen (direkt hinter dem schließenden Anführungszeichen):
 
 ```bash
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ISMSBuilder-Proxmox/main/install/isms-builder.sh)" --id 100 --cores 4 --memory 4096 --disk 12 --port 3000
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ISMS-BuilderServer/main/install/isms-builder.sh)" --id 100 --cores 4 --memory 4096 --disk 12 --port 3000
 ```
 
 ## Was das Script tut
@@ -122,7 +122,7 @@ pct exec 112 -- bash -c 'cd /opt/isms-builder && DATA_DIR=/var/lib/isms-builder/
 ## Update
 
 ```bash
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ISMSBuilder-Proxmox/main/install/isms-builder.sh)" --update --id 112
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ISMS-BuilderServer/main/install/isms-builder.sh)" --update --id 112
 ```
 
 Das nutzt das **Upstream-Update-Skript** `/opt/isms-builder/scripts/update.sh --apply --yes` im Container:
@@ -135,8 +135,8 @@ bei Demo-Dateien über Echtdaten ab).
 ## Status / Uninstall
 
 ```bash
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ISMSBuilder-Proxmox/main/install/isms-builder.sh)" --status --id 112
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ISMSBuilder-Proxmox/main/install/isms-builder.sh)" --uninstall --id 112
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ISMS-BuilderServer/main/install/isms-builder.sh)" --status --id 112
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ISMS-BuilderServer/main/install/isms-builder.sh)" --uninstall --id 112
 ```
 
 `--uninstall` fragt nach (außer `--yes`) und löscht den Container mit allen Daten. Vorher Backup/Snapshot!
@@ -202,7 +202,7 @@ Betrieb nur im eigenen LAN/VPN; für externe Erreichbarkeit HTTPS-Reverse-Proxy 
 ## Repository-Aufbau
 
 ```
-ISMSBuilder-Proxmox/
+ISMS-BuilderServer/
 ├── install/isms-builder.sh          # Host-Installer (One-Liner-Ziel)
 ├── deploy/isms-builder.service      # Referenz-systemd-Unit (identisch zum Installer)
 ├── harness/run.sh                   # Mock-Harness (87 Prüfungen, ohne Proxmox)
